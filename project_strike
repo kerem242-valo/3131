@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PROJECT STRIKE — Ultimate Training Facility (Tasarım Dokümanı)</title>
+  <style>
+    :root {
+      --bg-dark: #070b12;
+      --bg-panel: #0e1624;
+      --bg-card: #131e31;
+      --bg-card-hover: #182740;
+      --cyan: #00f0ff;
+      --cyan-soft: rgba(0, 240, 255, 0.14);
+      --blue: #2d7dff;
+      --orange: #ff7b1c;
+      --orange-soft: rgba(255, 123, 28, 0.15);
+      --white: #f4f8ff;
+      --muted: #93a6c4;
+      --border: rgba(0, 240, 255, 0.22);
+      --border-subtle: rgba(244, 248, 255, 0.09);
+      --success: #24e59c;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-dark);
+      color: var(--white);
+      line-height: 1.65;
+      background-image:
+        radial-gradient(circle at 15% 10%, rgba(0, 240, 255, 0.08), transparent 40%),
+        radial-gradient(circle at 85% 20%, rgba(255, 123, 28, 0.07), transparent 38%),
+        linear-gradient(to bottom, rgba(7, 11, 18, 0.96), rgba(7, 11, 18, 1));
+    }
+
+    /* Üst Holografik Başlık & Navigasyon */
+    header.topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      backdrop-filter: blur(12px);
+      background: rgba(7, 11, 18, 0.85);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 0.9rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      font-size: 1rem;
+      color: var(--white);
+    }
+
+    .brand-badge {
+      display: inline-block;
+      padding: 0.2rem 0.55rem;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--bg-dark);
+      background: linear-gradient(90deg, var(--cyan), #6ef7ff);
+      border-radius: 3px;
+      text-transform: uppercase;
+    }
+
+    nav.toc {
+      display: flex;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+    }
+
+    nav.toc a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 0.35rem 0.7rem;
+      border-radius: 4px;
+      border: 1px solid transparent;
+      transition: all 0.2s ease;
+    }
+
+    nav.toc a:hover {
+      color: var(--cyan);
+      border-color: var(--border);
+      background: var(--cyan-soft);
+    }
+
+    /* Hero Bölümü */
+    .hero {
+      max-width: 1240px;
+      margin: 2rem auto 1.5rem;
+      padding: 2.5rem 2rem;
+      border-radius: 10px;
+      background: linear-gradient(135deg, rgba(19, 30, 49, 0.95), rgba(10, 17, 30, 0.98));
+      border: 1px solid var(--border);
+      box-shadow: 0 0 40px rgba(0, 240, 255, 0.07);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--cyan), var(--blue), var(--orange));
+    }
+
+    .hero-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--cyan);
+      background: var(--cyan-soft);
+      border: 1px solid rgba(0, 240, 255, 0.35);
+      padding: 0.3rem 0.75rem;
+      border-radius: 4px;
+      margin-bottom: 1rem;
+    }
+
+    .hero h1 {
+      font-size: clamp(1.75rem, 3.6vw, 2.75rem);
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      line-height: 1.2;
+      margin-bottom: 0.85rem;
+    }
+
+    .hero h1 span.accent {
+      color: var(--cyan);
+    }
+
+    .hero h1 span.accent-orange {
+      color: var(--orange);
+    }
+
+    .hero p {
+      max-width: 860px;
+      color: var(--muted);
+      font-size: 1.02rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .hero-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 0.9rem;
+    }
+
+    .stat-pill {
+      background: rgba(7, 11, 18, 0.75);
+      border: 1px solid var(--border-subtle);
+      border-left: 3px solid var(--cyan);
+      border-radius: 6px;
+      padding: 0.75rem 1rem;
+    }
+
+    .stat-pill.orange {
+      border-left-color: var(--orange);
+    }
+
+    .stat-pill .label {
+      font-size: 0.73rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      display: block;
+    }
+
+    .stat-pill .val {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--white);
+    }
+
+    /* Ana İçerik Kapsayıcısı */
+    main.container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 0 1.5rem 4rem;
+    }
+
+    section.module {
+      margin-top: 2.5rem;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 2rem;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+      padding-bottom: 0.9rem;
+      margin-bottom: 1.4rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-header h2 {
+      font-size: 1.45rem;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      color: var(--white);
+    }
+
+    .section-code {
+      font-family: Consolas, Monaco, monospace;
+      font-size: 0.82rem;
+      color: var(--orange);
+      background: var(--orange-soft);
+      border: 1px solid rgba(255, 123, 28, 0.35);
+      padding: 0.25rem 0.65rem;
+      border-radius: 4px;
+    }
+
+    .lead {
+      color: var(--muted);
+      margin-bottom: 1.5rem;
+      font-size: 0.98rem;
+    }
+
+    h3.subhead {
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--cyan);
+      margin: 1.5rem 0 0.8rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    h3.subhead::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      background: var(--orange);
+      transform: rotate(45deg);
+      display: inline-block;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 1rem;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1rem;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 1.15rem 1.25rem;
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .card:hover {
+      border-color: var(--border);
+      transform: translateY(-2px);
+    }
+
+    .card h4 {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--white);
+      margin-bottom: 0.45rem;
+    }
+
+    .card p, .card li {
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+
+    ul.clean-list {
+      list-style: none;
+      display: grid;
+      gap: 0.55rem;
+    }
+
+    ul.clean-list li {
+      position: relative;
+      padding-left: 1.25rem;
+      color: var(--muted);
+      font-size: 0.94rem;
+    }
+
+    ul.clean-list li::before {
+      content: "▸";
+      position: absolute;
+      left: 0;
+      color: var(--cyan);
+      font-weight: 700;
+    }
+
+    ul.clean-list li strong {
+      color: var(--white);
+    }
+
+    /* Renk Dili Şeritleri */
+    .palette-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 0.85rem;
+      margin-top: 0.5rem;
+    }
+
+    .swatch {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 7px;
+      padding: 0.9rem 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+    }
+
+    .swatch-dot {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      box-shadow: 0 0 12px currentColor;
+    }
+
+    .swatch-cyan { background: #00f0ff; color: #00f0ff; }
+    .swatch-teal { background: #14d8c4; color: #14d8c4; }
+    .swatch-white { background: #f4f8ff; color: #f4f8ff; }
+    .swatch-orange { background: #ff7b1c; color: #ff7b1c; }
+
+    .swatch .name {
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: var(--white);
+      display: block;
+    }
+
+    .swatch .desc {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    /* Tablo Tasarımı */
+    .table-wrap {
+      overflow-x: auto;
+      margin-top: 0.6rem;
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+      text-align: left;
+    }
+
+    thead th {
+      background: rgba(0, 240, 255, 0.09);
+      color: var(--cyan);
+      font-weight: 700;
+      padding: 0.8rem 1rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    tbody td {
+      padding: 0.78rem 1rem;
+      color: var(--muted);
+      border-bottom: 1px solid var(--border-subtle);
+      vertical-align: top;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    tbody tr:nth-child(even) {
+      background: rgba(255, 255, 255, 0.015);
+    }
+
+    tbody td strong {
+      color: var(--white);
+    }
+
+    /* Canlı Simüle HUD Önizleme */
+    .hud-preview {
+      margin-top: 1rem;
+      background: #060a11;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.25rem;
+    }
+
+    .hud-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      padding-bottom: 0.9rem;
+      margin-bottom: 1rem;
+      border-bottom: 1px dashed rgba(0, 240, 255, 0.25);
+      font-family: Consolas, Monaco, monospace;
+      font-size: 0.84rem;
+    }
+
+    .hud-metrics {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 0.75rem;
+    }
+
+    .metric-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 6px;
+      padding: 0.7rem 0.85rem;
+    }
+
+    .metric-box .m-label {
+      font-size: 0.72rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      display: block;
+    }
+
+    .metric-box .m-val {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--cyan);
+      font-family: Consolas, Monaco, monospace;
+    }
+
+    .metric-box .m-val.ok {
+      color: var(--success);
+    }
+
+    .metric-box .m-val.warn {
+      color: var(--orange);
+    }
+
+    footer {
+      max-width: 1240px;
+      margin: 2.5rem auto 2rem;
+      padding: 1.25rem 1.5rem;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.84rem;
+      border-top: 1px solid var(--border-subtle);
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-badge">FPS Spec</span>
+        <span>PROJECT STRIKE // ULTIMATE TRAINING FACILITY</span>
+      </div>
+      <nav class="toc" aria-label="Bölüm bağlantıları">
+        <a href="#bolum-1">1. Genel Tasarım</a>
+        <a href="#bolum-2">2. Ana Antrenman Alanı</a>
+        <a href="#bolum-3">3. Bot Merkezi</a>
+        <a href="#bolum-4">4. Sprey Lab</a>
+        <a href="#bolum-5">5. Hareket Parkuru</a>
+        <a href="#bolum-6">6. Senaryo, UI &amp; Teknik</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="hero-tag">İzole Özel Antrenman Kompleksi • v1.0</div>
+    <h1>PROJECT STRIKE — <span class="accent">ULTIMATE</span> <span class="accent-orange">TRAINING</span> FACILITY</h1>
+    <p>
+      Ana haritadan tamamen bağımsız çalışan, profesyonel FPS oyuncuları ve rekabetçi takımlar için tasarlanmış
+      fütüristik, modüler ve yüksek performanslı eğitim üssü.
+    </p>
+    <div class="hero-stats">
+      <div class="stat-pill">
+        <span class="label">Mimari Yapı</span>
+        <span class="val">İzole Özel Poligon</span>
+      </div>
+      <div class="stat-pill orange">
+        <span class="label">Bot Kademeleri</span>
+        <span class="val">Tier 1 – Tier 5 AI</span>
+      </div>
+      <div class="stat-pill">
+        <span class="label">Analiz Sistemleri</span>
+        <span class="val">Kafa/Gövde &amp; Sprey</span>
+      </div>
+      <div class="stat-pill orange">
+        <span class="label">Performans Hedefi</span>
+        <span class="val">Düşük Gecikme / Yüksek FPS</span>
+      </div>
+    </div>
+  </section>
+
+  <main class="container">
+    <!-- 1. GENEL TASARIM -->
+    <section id="bolum-1" class="module">
+      <div class="section-header">
+        <h2>1. GENEL TASARIM</h2>
+        <span class="section-code">SECTOR-00 // HUB &amp; ENVIRONMENT</span>
+      </div>
+      <p class="lead">
+        Tesis, ana haritanın bellek ve yükleme bütçesinden ayrılmış özel bir antrenman alanı olarak kurgulanır.
+        VALORANT poligonunun ferah, yüksek tavanlı ve anlaşılır yerleşim mantığından ilham alan yapı; keskin çelik
+        hatlar, holografik yönlendirmeler ve açık çevre manzaralarıyla birleştirilir.
+      </p>
+
+      <h3 class="subhead">Işıklandırma ve Renk Dili</h3>
+      <div class="palette-row">
+        <div class="swatch">
+          <span class="swatch-dot swatch-cyan"></span>
+          <div>
+            <span class="name">Mavi</span>
+            <span class="desc">Aktif antrenman hatları, sensör çerçeveleri ve yönlendirme şeritleri.</span>
+          </div>
+        </div>
+        <div class="swatch">
+          <span class="swatch-dot swatch-teal"></span>
+          <div>
+            <span class="name">Turkuaz</span>
+            <span class="desc">Holografik paneller, modül sınırları ve enerji çizgileri.</span>
+          </div>
+        </div>
+        <div class="swatch">
+          <span class="swatch-dot swatch-white"></span>
+          <div>
+            <span class="name">Beyaz</span>
+            <span class="desc">Yüksek okunabilirlik sunan tavan ışıkları ve hedef kontrast aydınlatması.</span>
+          </div>
+        </div>
+        <div class="swatch">
+          <span class="swatch-dot swatch-orange"></span>
+          <div>
+            <span class="name">Turuncu</span>
+            <span class="desc">Uyarı sınırları, aktif mod vurguları ve odak noktaları.</span>
+          </div>
+        </div>
+      </div>
+
+      <h3 class="subhead">Mimari, Çevre ve Ulaşım Bileşenleri</h3>
+      <div class="grid-2">
+        <div class="card">
+          <h4>Devasa Metal Yapılar &amp; Holografik Tabelalar</h4>
+          <p>
+            Geniş açıklıklı çelik kafes kirişler, kalın taşıyıcı kolonlar, mekanik hangar kapıları ve katmanlı
+            cephe panelleri mekâna ölçek kazandırır. Yarı saydam holografik tabelalar bölge isimlerini, mesafeleri
+            ve aktif mod bilgilerini net biçimde gösterir.
+          </p>
+        </div>
+        <div class="card">
+          <h4>Yüksek Kaliteli Dokular &amp; Çevre Manzarası</h4>
+          <p>
+            Kaymaz mikro-dokulu zeminler, mesafe algısını destekleyen zemin çizgileri ve dengeli yansıma/pürüzlülük
+            ayarlı duvar yüzeyleri kullanılır. Dış çevrede uzanan yüksek dağ siluetleri, gökyüzü ve uzak radar
+            kuleleri kapalı alan hissini ortadan kaldırır.
+          </p>
+        </div>
+        <div class="card">
+          <h4>Ana Meydan &amp; Bağlantı Yolları</h4>
+          <p>
+            Merkezdeki <strong>Ana Meydan (Central Hub)</strong> tüm eğitim bölümlerine geniş ve engelsiz yollarla
+            bağlanır. Meydanda etkileşimli mod seçici konsol, genel istatistik özeti ve net yönlendirme tabelaları yer alır.
+          </p>
+        </div>
+        <div class="card">
+          <h4>Profesyonel Ortam Sesleri &amp; Ambiyans Müziği</h4>
+          <p>
+            Hafif havalandırma uğultusu, mekanik tıkırtılar, zeminlere göre değişen ayak sesleri ve doğal atış
+            yansımaları yer alır. Düşük tempolu fütüristik ambiyans müziği menüden ayrı olarak ayarlanabilir veya kapatılabilir.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. ANA ANTRENMAN ALANI -->
+    <section id="bolum-2" class="module">
+      <div class="section-header">
+        <h2>2. ANA ANTRENMAN ALANI</h2>
+        <span class="section-code">RANGE-01 // AIM &amp; REFLEX</span>
+      </div>
+      <p class="lead">
+        Refleks hızı, mikro-nişan (micro-flick), hedef takibi (tracking) ve kafa hizası (crosshair placement)
+        çalışmalarına odaklanan ana poligon alanı.
+      </p>
+
+      <div class="grid-2">
+        <div class="card">
+          <h4>Çoklu Mesafe &amp; Uzak Nişan Hattı</h4>
+          <ul class="clean-list">
+            <li><strong>Yakın / Orta / Uzun Hatlar:</strong> Farklı angajman mesafelerine göre işaretlenmiş atış çizgileri ve serbest pozisyon alma imkânı.</li>
+            <li><strong>Uzak Mesafe Nişan Alanı:</strong> Tek atış hassasiyeti, dürbünlü/uzak menzil kontrolü ve ince ayar çalışmaları için derin atış koridoru.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h4>Sabit, Hareketli ve Farklı Boyutta Hedefler</h4>
+          <ul class="clean-list">
+            <li><strong>Sabit &amp; Hareketli Hedefler:</strong> Anlık beliren statik hedefler ile yatay/dikey veya sarkaç/rastgele rotalarda ilerleyen dinamik hedefler.</li>
+            <li><strong>Boyut Seçenekleri:</strong> Büyük (ısınma/geniş hareket), orta (standart çatışma) ve küçük (hassas mikro-nişan) hedef tahtaları.</li>
+          </ul>
+        </div>
+      </div>
+
+      <h3 class="subhead">İsabet Ölçümü, Özelleştirme ve Skor Ekranı</h3>
+      <ul class="clean-list">
+        <li><strong>Kafa ve Gövde İsabet Ayrımı:</strong> Her vuruş <em>Kafa (Headshot)</em>, <em>Gövde (Body)</em> ve <em>Iska</em> olarak ayrı ölçülür; görsel ve işitsel geri bildirimle anında ayırt edilir.</li>
+        <li><strong>Hedef Sayısı ve Ortaya Çıkma Hızı:</strong> Sahadaki aktif hedef sayısı ve yeniden doğma/belirme hızı oyuncu tercihine göre ayarlanır.</li>
+        <li><strong>Skor ve İsabet Yüzdesi Ekranı:</strong> Toplam puan, isabet yüzdesi, kafa vuruşu oranı, tepki süresi ve seri bilgisi ekranda canlı takip edilir.</li>
+      </ul>
+
+      <div class="hud-preview" aria-label="Örnek skor ve isabet ekranı yerleşimi">
+        <div class="hud-top">
+          <span>MOD: <strong>REFLEX &amp; TRACKING</strong> • MESAFE: <strong>20M</strong> • HEDEFLER: <strong>3 AKTİF</strong></span>
+          <span style="color: var(--cyan);">DURUM: AKTİF SEANS</span>
+        </div>
+        <div class="hud-metrics">
+          <div class="metric-box">
+            <span class="m-label">Toplam Skor</span>
+            <span class="m-val">14.850</span>
+          </div>
+          <div class="metric-box">
+            <span class="m-label">İsabet Yüzdesi</span>
+            <span class="m-val ok">%78,4</span>
+          </div>
+          <div class="metric-box">
+            <span class="m-label">Kafa Vuruşu (HS)</span>
+            <span class="m-val">%61,2</span>
+          </div>
+          <div class="metric-box">
+            <span class="m-label">Ort. Tepki</span>
+            <span class="m-val warn">214 ms</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. BOT ANTRENMAN MERKEZİ -->
+    <section id="bolum-3" class="module">
+      <div class="section-header">
+        <h2>3. BOT ANTRENMAN MERKEZİ</h2>
+        <span class="section-code">BOT-LAB // TACTICAL AI</span>
+      </div>
+      <p class="lead">
+        Gerçek maç temposunu, köşe temizleme disiplinini ve rakip hareket alışkanlıklarını tekrarlanabilir
+        senaryolarla çalıştıran yapay zekâ çatışma merkezi.
+      </p>
+
+      <h3 class="subhead">Bot Davranış ve Zorluk Kademeleri</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Kademe</th>
+              <th>Davranış Profili</th>
+              <th>Odaklandığı Beceri</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Tier 1 — Statik</strong></td>
+              <td>Sabit pozisyonda bekleyen hedefler.</td>
+              <td>Temel nişan alma, kafa hizası ve ilk kurşun doğruluğu.</td>
+            </tr>
+            <tr>
+              <td><strong>Tier 2 — Devriye</strong></td>
+              <td>Belirli hatlarda sabit hızda yürüyen botlar.</td>
+              <td>Akıcı hedef takibi (smooth tracking) ve kurşun öngörüsü.</td>
+            </tr>
+            <tr>
+              <td><strong>Tier 3 — Strafe</strong></td>
+              <td>Kısa sağ-sol adımlamalar yapan ve durup ateş eden botlar.</td>
+              <td>Counter-strafe zamanlaması ve hareketli hedef geçişleri.</td>
+            </tr>
+            <tr>
+              <td><strong>Tier 4 — Taktik</strong></td>
+              <td>Eğilen, açı değiştiren ve siper arkasına geçen botlar.</td>
+              <td>Dikey-yatay uyum ve çatışma sırasında pozisyon okuma.</td>
+            </tr>
+            <tr>
+              <td><strong>Tier 5 — Agresif Peek</strong></td>
+              <td>Köşelerden hızlı peek atan ve ardışık çıkan yüksek tepkili botlar.</td>
+              <td>Refleks, açı temizleme (angle clearing) ve çoklu hedef yönetimi.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 class="subhead">Çatışma İstasyonları &amp; Özelleştirilebilir Parametreler</h3>
+      <div class="grid-3">
+        <div class="card">
+          <h4>Açı Temizleme Koridoru</h4>
+          <p>Dar kapılar, L/T köşeler, sandıklar ve yükseltilmiş platformlar üzerinden adım adım açı temizleme ve pre-fire çalışması.</p>
+        </div>
+        <div class="card">
+          <h4>Çoklu Hedef &amp; Transfer</h4>
+          <p>Aynı anda beliren birden fazla bota karşı tehdit önceliği belirleme ve hedefler arası hızlı nişan aktarımı.</p>
+        </div>
+        <div class="card">
+          <h4>Siper &amp; Canlı Telemetri</h4>
+          <p>Siper kullanımı eğitimi ile birlikte HS %, TTK, alınan hasar ve hayatta kalma süresi anlık olarak kaydedilir.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. SPREY & GERİ TEPME LABORATUVARI -->
+    <section id="bolum-4" class="module">
+      <div class="section-header">
+        <h2>4. SPREY &amp; GERİ TEPME LABORATUVARI</h2>
+        <span class="section-code">RECOIL-LAB // SPRAY CONTROL</span>
+      </div>
+      <p class="lead">
+        Silahların geri tepme kalıplarını analiz etmek, telafi hareketlerini oturtmak ve farklı mesafelerde
+        ateş modlarını karşılaştırmak için ayrılmış özel laboratuvar.
+      </p>
+      <div class="grid-2">
+        <div class="card">
+          <h4>Görsel Kalıp &amp; İz Analizi</h4>
+          <ul class="clean-list">
+            <li><strong>Ölçekli Sprey Duvarları:</strong> Mesafe ve sapma çizgileriyle donatılmış geniş test duvarları.</li>
+            <li><strong>İz Bırakan Mermiler:</strong> Her merminin iz ve isabet noktası kaydı sayesinde yatay/dikey sapma net görünür.</li>
+            <li><strong>Rehber Çizgi (Opsiyonel):</strong> Seçilen silahın ideal geri tepme/telafi hattı açılıp kapatılabilir.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h4>Ateş Modları &amp; Sprey Metrikleri</h4>
+          <ul class="clean-list">
+            <li><strong>Tekli, Seri ve Tam Otomatik:</strong> Yakın, orta ve uzun mesafe hatlarında tüm ateş modlarını ayrı test etme.</li>
+            <li><strong>Hareketli Hedefe Transfer:</strong> Sabit duvar çalışmasından hareket eden hedeflere sprey aktarma.</li>
+            <li><strong>Kontrol Puanı:</strong> Sıkılan/isabet eden mermi oranı, kafa/gövde dağılımı ve sapma özeti.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. HAREKET & PARKUR ALANI -->
+    <section id="bolum-5" class="module">
+      <div class="section-header">
+        <h2>5. HAREKET &amp; PARKUR ALANI</h2>
+        <span class="section-code">MOVEMENT-05 // FLOW &amp; AGILITY</span>
+      </div>
+      <p class="lead">
+        Koşu, zıplama, eğilme atlayışları, dar kiriş geçişleri ve zamanlı engellerle hız, denge ve hava
+        kontrolünü geliştiren parkur alanı.
+      </p>
+      <div class="grid-3">
+        <div class="card">
+          <h4>Temel Hareket Hatları</h4>
+          <p>Koşu, zıplama, eğilme atlayışı, kademeli yükseklikler ve dar geçişlerde ivme ve denge kontrolü.</p>
+        </div>
+        <div class="card">
+          <h4>Hız &amp; Zaman Parkuru</h4>
+          <p>Başlangıç-bitiş kronometresi, kişisel rekor takibi, sektör süreleri ve kesintisiz momentum rotaları.</p>
+        </div>
+        <div class="card">
+          <h4>Hareket Halinde Vuruş</h4>
+          <p>Parkur rotasına yerleştirilmiş hedeflerle zıplama ve strafe sırasında nişan koruma ve atış zamanlaması.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. ÖZEL SENARYOLAR, ARAYÜZ & TEKNİK OPTİMİZASYON -->
+    <section id="bolum-6" class="module">
+      <div class="section-header">
+        <h2>6. ÖZEL SENARYOLAR, ARAYÜZ &amp; TEKNİK OPTİMİZASYON</h2>
+        <span class="section-code">SYS-CORE // UI &amp; PERFORMANCE</span>
+      </div>
+      <div class="grid-3">
+        <div class="card">
+          <h4>Hızlı Erişim &amp; Ön Ayarlar</h4>
+          <p>Tek tıkla mod geçişi, kaydedilebilir oyuncu profilleri (hedef boyutu, bot hızı, silah seti) ve süreli/hedefli özel meydan okumalar.</p>
+        </div>
+        <div class="card">
+          <h4>Temiz HUD &amp; Anlık Menü</h4>
+          <p>Ekranı yormayan, tek tuşla gizlenebilen metrikler ve haritadan çıkmadan ayar değiştirmeye olanak tanıyan hızlı menü.</p>
+        </div>
+        <div class="card">
+          <h4>Yüksek FPS &amp; Anında Sıfırlama</h4>
+          <p>Düşük giriş gecikmesi, kararlı frame pacing, dengeli efekt yoğunluğu ve skor/dalga/süre için gecikmesiz sıfırlama.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    PROJECT STRIKE — ULTIMATE TRAINING FACILITY • Konsept ve Tasarım Dokümanı
+  </footer>
+</body>
+</html>
